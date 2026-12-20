@@ -7,18 +7,20 @@ for i = 1, #B do lookup[B:sub(i, i)] = i - 1 end
 
 local function b64decode(data)
     local result = {}
-    local bits, nbits = 0, 0
+    local acc, nbits = 0, 0
     for i = 1, #data do
         local c = data:sub(i, i)
         if c == "=" then break end
         local v = lookup[c]
         if v then
-            bits = bits * 64 + v
+            acc = acc * 64 + v
             nbits = nbits + 6
             if nbits >= 8 then
                 nbits = nbits - 8
-                local byte = math.floor(bits / (2 ^ nbits)) % 256
-                result[#result + 1] = string.char(byte)
+                local div = 2 ^ nbits
+                local byte = math.floor(acc / div)
+                acc = acc - byte * div
+                result[#result + 1] = string.char(byte % 256)
             end
         end
     end
@@ -50,3 +52,4 @@ if fn then
 else
     warn("[MxssonHub] failed to load protected payload")
 end
+
